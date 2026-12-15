@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Opvane Survey Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --teal:#1a5558;
+    --teal-dark:#123f42;
+    --teal-tint:#e6efef;
+    --teal-tint-2:#d3e4e4;
+    --ink:#16282a;
+    --muted:#557073;
+    --line:#cfdddd;
+    --bg:#f2f5f5;
+    --card:#ffffff;
+    --warn:#8a5a12;
+    --focus:#0e7c86;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px;line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer}
+  button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  h1:focus,h2:focus{outline:none}
+
+  .progress-track{position:sticky;top:0;z-index:20;height:6px;background:var(--teal-tint-2)}
+  .progress-fill{height:100%;width:0;background:var(--teal);transition:width .25s ease}
+  @media (prefers-reduced-motion:reduce){.progress-fill{transition:none}}
+
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 130px}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .brand-mark{width:26px;height:26px;background:var(--teal);position:relative;flex:none}
+  .brand-mark::after{content:"";position:absolute;inset:6px 6px auto auto;width:9px;height:9px;background:#fff;transform:rotate(45deg)}
+  .brand-name{font-weight:800;letter-spacing:.14em;font-size:15px;text-transform:uppercase}
+  .brand-sub{color:var(--muted);font-size:14px;margin-left:auto;text-align:right}
+
+  h1{font-size:clamp(28px,6vw,40px);line-height:1.12;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+  h2{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+  .lede{color:var(--muted);font-size:18px;margin:0 0 22px;max-width:34em}
+  .step-kicker{color:var(--teal);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+  .step-intro{color:var(--muted);margin:0 0 20px}
+
+  .facts{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}
+  .facts li{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-bottom:1px solid var(--line);font-weight:500}
+  .facts .tick{flex:none;width:22px;height:22px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;margin-top:1px}
+  .note{color:var(--muted);font-size:15px;margin:16px 0 0}
+
+  .card{background:var(--card);border:1px solid var(--line);padding:20px 18px;margin:0 0 16px}
+  .q-label{font-weight:700;font-size:18px;margin:0 0 4px}
+  .q-hint{color:var(--muted);font-size:15px;margin:0 0 14px}
+  .q-hint:empty{display:none}
+
+  .chips{display:grid;gap:10px}
+  .chips.two{grid-template-columns:1fr 1fr}
+  @media (max-width:520px){.chips.two{grid-template-columns:1fr}}
+  .chip{
+    display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+    min-height:54px;padding:12px 14px;background:#fff;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:0;font-weight:500;
+  }
+  .chip:hover{border-color:var(--teal);background:var(--teal-tint)}
+  .chip .box{flex:none;width:22px;height:22px;border:1.5px solid var(--muted);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;line-height:1}
+  .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+  .chip[aria-pressed="true"] .box{background:#fff;border-color:#fff;color:var(--teal)}
+
+  .rating-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .rate{
+    min-height:56px;background:#fff;border:1.5px solid var(--line);border-radius:0;
+    font-size:20px;font-weight:700;color:var(--ink);padding:6px 0;
+  }
+  .rate:hover{border-color:var(--teal);background:var(--teal-tint)}
+  .rate[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .rating-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px}
+  .not-used{
+    margin-top:10px;min-height:44px;padding:8px 16px;background:#fff;color:var(--muted);
+    border:1.5px dashed var(--line);border-radius:0;font-weight:600;font-size:15px;
+  }
+  .not-used:hover{border-color:var(--teal);color:var(--teal)}
+  .not-used[aria-pressed="true"]{background:var(--ink);border:1.5px solid var(--ink);color:#fff}
+
+  .scale10{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  @media (min-width:640px){.scale10{grid-template-columns:repeat(10,1fr)}}
+
+  textarea{
+    width:100%;min-height:120px;padding:14px;border:1.5px solid var(--line);border-radius:0;
+    font:inherit;background:#fff;color:var(--ink);resize:vertical;
+  }
+  textarea:focus{border-color:var(--teal)}
+
+  .bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);
+    padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .bottom-nav-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .btn{
+    min-height:54px;padding:12px 22px;border-radius:0;font-weight:700;font-size:17px;
+    border:1.5px solid var(--teal);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    text-decoration:none;
+  }
+  .btn-primary{background:var(--teal);color:#fff;flex:1}
+  .btn-primary:hover{background:var(--teal-dark)}
+  .btn-ghost{background:#fff;color:var(--teal)}
+  .btn-ghost:hover{background:var(--teal-tint)}
+  .btn[hidden]{display:none}
+  .step-count{color:var(--muted);font-weight:600;font-size:15px;white-space:nowrap}
+  @media (max-width:420px){.step-count{display:none}}
+
+  .start-btn{width:100%;min-height:60px;font-size:19px}
+
+  .review-group{margin:0 0 22px}
+  .review-group h3{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+  .review-card{background:#fff;border:1px solid var(--line)}
+  .review-row{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .review-row:last-child{border-bottom:0}
+  .review-q{flex:1;min-width:0}
+  .review-q .rq{color:var(--muted);font-size:15px}
+  .review-q .ra{font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+  .review-q .ra.skipped{color:var(--warn);font-weight:600}
+  .edit-btn{
+    flex:none;min-height:40px;padding:6px 14px;background:#fff;border:1.5px solid var(--line);
+    border-radius:0;color:var(--teal);font-weight:700;font-size:15px;
+  }
+  .edit-btn:hover{border-color:var(--teal);background:var(--teal-tint)}
+
+  .send-box{background:var(--teal);color:#fff;padding:22px 18px;margin:0 0 16px}
+  .send-box h3{margin:0 0 6px;font-size:21px}
+  .send-box p{margin:0 0 16px;color:#d8e8e8}
+  .send-actions{display:grid;gap:10px}
+  .send-actions .btn{width:100%}
+  .btn-white{background:#fff;color:var(--teal);border-color:#fff}
+  .btn-white:hover{background:var(--teal-tint)}
+  .btn-outline-white{background:transparent;color:#fff;border-color:#9fc2c2}
+  .btn-outline-white:hover{background:rgba(255,255,255,.12)}
+  .copied-msg{margin:14px 0 0;font-weight:700;display:none}
+  .copied-msg.show{display:block}
+
+  .danger-link{background:none;border:0;color:var(--muted);font-weight:600;padding:12px 4px;min-height:44px;text-decoration:underline}
+  .danger-link.armed{color:#a11;font-weight:800}
+
+  @media print{
+    .bottom-nav,.progress-track,.send-actions,.edit-btn,.danger-link{display:none}
+    .wrap{padding-bottom:20px}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="wrap">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div class="brand-name">Opvane</div>
+    <div class="brand-sub">Feedback form</div>
+  </div>
+  <div id="screen"></div>
+</main>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Form steps">
+  <div class="bottom-nav-inner">
+    <button type="button" class="btn btn-ghost" id="backBtn">Back</button>
+    <div class="step-count" id="stepCount"></div>
+    <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+  </div>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  var FIXES = [
+    "Multi-item quick sell",
+    "Selling from the same ticket",
+    "Recent tickets first",
+    "Fuller customer, payment and discount fields"
+  ];
+
+  /* type: single | multi | rating | scale10 | text */
+  var STEPS = [
+    {
+      title: "Your day",
+      intro: "Start with the first screen you see each morning.",
+      questions: [
+        { id:"attention", type:"single",
+          label:"When you open Opvane, can you tell in 10 seconds what needs attention today?",
+          options:["Yes, easily","Mostly","Not really","No"] },
+        { id:"check_first", type:"multi",
+          label:"What do you check first each morning?",
+          hint:"Tap all that apply.",
+          options:["Ready for pickup","Overdue tickets","Waiting for approval","New tickets","Cash drawer","Who is on shift"] },
+        { id:"dash_missing", type:"multi",
+          label:"What is missing from the dashboard?",
+          hint:"Tap all that apply.",
+          options:["Sales total for today","Tickets due today","Unpaid tickets","Low stock parts","Nothing is missing"] }
+      ]
+    },
+    {
+      title: "Tickets and repairs",
+      intro: "Rate each job from 1 (poor) to 5 (excellent). Tap Not used if you have not tried it.",
+      questions: [
+        { id:"ticket_create", type:"rating", label:"Creating a ticket" },
+        { id:"ticket_find", type:"rating", label:"Finding a ticket" },
+        { id:"ticket_status", type:"rating", label:"Updating ticket status" },
+        { id:"ticket_parts", type:"rating", label:"Adding parts to a repair" }
+      ]
+    },
+    {
+      title: "Tickets, a few choices",
+      intro: "",
+      questions: [
+        { id:"auto_close", type:"single",
+          label:"Should a paid ticket close automatically?",
+          options:["Yes","No","Ask me each time"] },
+        { id:"ready_notify", type:"multi",
+          label:"When a device is ready, how do you tell the customer now?",
+          hint:"Tap all that apply.",
+          options:["Phone call","Text message","Email","They come in and ask","Message from Opvane"] },
+        { id:"quote_slow", type:"single",
+          label:"What slows down quote approval the most?",
+          options:["Waiting for the customer to reply","Finding the part price","Entering the quote in Opvane","Customer is hard to reach","Nothing slows it down"] }
+      ]
+    },
+    {
+      title: "Sales and cash",
+      intro: "Rate each job from 1 (poor) to 5 (excellent).",
+      questions: [
+        { id:"sale_ring", type:"rating", label:"Ringing up a sale" },
+        { id:"sale_refund", type:"rating", label:"Refunds and voids" },
+        { id:"sale_close", type:"rating", label:"Cash drawer count and end of day closing" },
+        { id:"sale_total", type:"single",
+          label:"Can you find which sales make up a total, for example Repairs this month?",
+          options:["Yes, easily","Yes, with effort","No","I have not tried"] }
+      ]
+    },
+    {
+      title: "Quick sell fixes",
+      intro: "You already told us about these four fixes. This screen asks which one matters most.",
+      questions: [
+        { id:"fix_first", type:"single",
+          label:"Which fix matters most to you?",
+          options:FIXES },
+        { id:"fix_also", type:"multi",
+          label:"Tap any others you also want.",
+          hint:"You can skip this one.",
+          options:FIXES }
+      ]
+    },
+    {
+      title: "Inventory and parts",
+      intro: "Rate each job from 1 (poor) to 5 (excellent).",
+      questions: [
+        { id:"inv_find", type:"rating", label:"Finding a part" },
+        { id:"inv_receive", type:"rating", label:"Receiving a supplier order" },
+        { id:"inv_count", type:"rating", label:"Stock counts" },
+        { id:"inv_low", type:"rating", label:"Low stock warnings" }
+      ]
+    },
+    {
+      title: "Inventory, a few choices",
+      intro: "",
+      questions: [
+        { id:"inv_mismatch", type:"multi",
+          label:"Has stock in Opvane ever not matched the shelf?",
+          hint:"Tap all that apply.",
+          options:["Yes, quantity was wrong","Yes, price was wrong","Yes, duplicate item","Yes, item was missing","No, it always matches"] },
+        { id:"inv_faster", type:"multi",
+          label:"What would make a full inventory check faster?",
+          hint:"Tap all that apply.",
+          options:["Barcode scanning","Faster search","Count one category at a time","Low stock list first","Nothing, it is fine now"] }
+      ]
+    },
+    {
+      title: "Customers",
+      intro: "",
+      questions: [
+        { id:"cust_add", type:"rating", label:"Adding a customer" },
+        { id:"cust_history", type:"rating", label:"Finding a customer's past repairs" },
+        { id:"cust_outside", type:"multi",
+          label:"Do you keep any customer information outside Opvane?",
+          hint:"Tap all that apply.",
+          options:["Paper notes","Phone contacts","Spreadsheet","Text messages","No, everything is in Opvane"] }
+      ]
+    },
+    {
+      title: "Shifts and hours",
+      intro: "",
+      questions: [
+        { id:"shift_clock", type:"rating", label:"Clocking in and out" },
+        { id:"shift_right", type:"single",
+          label:"Are your hours in Opvane always right?",
+          options:["Always right","Mostly right","Often wrong","I check them outside Opvane"] }
+      ]
+    },
+    {
+      title: "Look and speed",
+      intro: "Rate each one from 1 (poor) to 5 (excellent).",
+      questions: [
+        { id:"look_text", type:"rating", label:"Text size and readability" },
+        { id:"speed_computer", type:"rating", label:"Speed on the shop computer" },
+        { id:"speed_phone", type:"rating", label:"Speed on your phone" },
+        { id:"confusing", type:"single",
+          label:"Which screen is the most confusing?",
+          options:["Dashboard","Tickets","Sales","Inventory","Customers","Shifts","None of them"] }
+      ]
+    },
+    {
+      title: "Overall",
+      intro: "Last choices. Be honest, the hard answers help us most.",
+      questions: [
+        { id:"overall_score", type:"scale10",
+          label:"Overall, how do you rate Opvane today?",
+          hint:"1 is poor, 10 is excellent." },
+        { id:"fix_week", type:"single",
+          label:"If we fix only one thing this week, what should it be?",
+          options:FIXES.concat(["Faster screens","Better dashboard"]) },
+        { id:"recommend", type:"single",
+          label:"Would you recommend Opvane to another repair shop today?",
+          options:["Yes","Not yet","No"] }
+      ]
+    },
+    {
+      title: "Anything else?",
+      intro: "This box is optional. Skip it if you have nothing to add.",
+      questions: [
+        { id:"note", type:"text",
+          label:"Anything else we should know?",
+          hint:"For example, a ticket that confused you, or wording you would say differently." }
+      ]
+    }
+  ];
+
+  var TOTAL_STEPS = STEPS.length;
+  var answers = {};
+  var screenIndex = -1; /* -1 intro, 0..TOTAL_STEPS-1 questions, TOTAL_STEPS review */
+
+  var screenEl = document.getElementById("screen");
+  var backBtn = document.getElementById("backBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var stepCount = document.getElementById("stepCount");
+  var progressFill = document.getElementById("progressFill");
+  var bottomNav = document.getElementById("bottomNav");
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function isAnswered(q){
+    var v = answers[q.id];
+    if (v === undefined || v === null) return false;
+    if (Array.isArray(v)) return v.length > 0;
+    return String(v).trim() !== "";
+  }
+
+  function answerText(q){
+    var v = answers[q.id];
+    if (!isAnswered(q)) return "";
+    if (q.type === "rating") return v === "Not used" ? "Not used" : v + " / 5";
+    if (q.type === "scale10") return v + " / 10";
+    if (Array.isArray(v)) return v.join(", ");
+    return String(v);
+  }
+
+  function questionHTML(q){
+    var html = '<section class="card" aria-label="' + esc(q.label) + '">';
+    html += '<p class="q-label">' + esc(q.label) + "</p>";
+    html += '<p class="q-hint">' + esc(q.hint || "") + "</p>";
+
+    if (q.type === "single" || q.type === "multi"){
+      var two = q.options.every(function(o){ return o.length <= 22; }) && q.options.length > 3;
+      html += '<div class="chips' + (two ? " two" : "") + '">';
+      q.options.forEach(function(opt){
+        var v = answers[q.id];
+        var pressed = Array.isArray(v) ? v.indexOf(opt) !== -1 : v === opt;
+        html += '<button type="button" class="chip" data-qid="' + q.id + '" data-value="' + esc(opt) +
+          '" aria-pressed="' + pressed + '"><span class="box" aria-hidden="true">' +
+          (pressed ? "&#10003;" : "") + "</span><span>" + esc(opt) + "</span></button>";
+      });
+      html += "</div>";
+    } else if (q.type === "rating"){
+      html += '<div class="rating-row" role="group" aria-label="Rate 1 to 5">';
+      for (var n = 1; n <= 5; n++){
+        html += '<button type="button" class="rate" data-qid="' + q.id + '" data-value="' + n +
+          '" aria-pressed="' + (answers[q.id] === String(n)) + '" aria-label="' + n + ' out of 5">' + n + "</button>";
+      }
+      html += "</div>";
+      html += '<div class="rating-ends"><span>1 Poor</span><span>5 Excellent</span></div>';
+      html += '<button type="button" class="not-used" data-qid="' + q.id + '" data-value="Not used" aria-pressed="' +
+        (answers[q.id] === "Not used") + '">Not used</button>';
+    } else if (q.type === "scale10"){
+      html += '<div class="scale10" role="group" aria-label="Rate 1 to 10">';
+      for (var m = 1; m <= 10; m++){
+        html += '<button type="button" class="rate" data-qid="' + q.id + '" data-value="' + m +
+          '" aria-pressed="' + (answers[q.id] === String(m)) + '" aria-label="' + m + ' out of 10">' + m + "</button>";
+      }
+      html += "</div>";
+      html += '<div class="rating-ends"><span>1 Poor</span><span>10 Excellent</span></div>';
+    } else if (q.type === "text"){
+      html += '<textarea id="noteBox" data-qid="' + q.id + '" placeholder="Type here, or leave it blank">' +
+        esc(answers[q.id] || "") + "</textarea>";
+    }
+    html += "</section>";
+    return html;
+  }
+
+  function renderIntro(){
+    screenEl.innerHTML =
+      "<h1>Hi Prayas, how is Opvane working for you?</h1>" +
+      '<p class="lede">Tap to choose your answers. No typing needed, except one optional box at the end. It takes about 3 minutes.</p>' +
+      '<ul class="facts">' +
+        '<li><span class="tick" aria-hidden="true">&#10003;</span><span>' + TOTAL_STEPS + ' short screens, one topic at a time</span></li>' +
+        '<li><span class="tick" aria-hidden="true">&#10003;</span><span>Skip anything you have not used. Tap Not used on ratings.</span></li>' +
+        '<li><span class="tick" aria-hidden="true">&#10003;</span><span>At the end, copy your answers and send them back.</span></li>' +
+      "</ul>" +
+      '<button type="button" class="btn btn-primary start-btn" id="startBtn">Start</button>' +
+      '<p class="note">Please finish in one sitting. Answers are not saved if you close this page.</p>';
+    document.getElementById("startBtn").addEventListener("click", function(){ goTo(0); });
+    bottomNav.style.display = "none";
+    progressFill.style.width = "0%";
+  }
+
+  function renderStep(i){
+    var step = STEPS[i];
+    var html = '<p class="step-kicker">Step ' + (i + 1) + " of " + TOTAL_STEPS + "</p>";
+    html += "<h2>" + esc(step.title) + "</h2>";
+    if (step.intro) html += '<p class="step-intro">' + esc(step.intro) + "</p>";
+    step.questions.forEach(function(q){ html += questionHTML(q); });
+    screenEl.innerHTML = html;
+
+    var noteBox = document.getElementById("noteBox");
+    if (noteBox){
+      noteBox.addEventListener("input", function(){ answers.note = noteBox.value; });
+    }
+
+    bottomNav.style.display = "";
+    backBtn.hidden = false;
+    backBtn.textContent = i === 0 ? "Start page" : "Back";
+    nextBtn.textContent = i === TOTAL_STEPS - 1 ? "Review answers" : "Next";
+    stepCount.textContent = (i + 1) + " of " + TOTAL_STEPS;
+    progressFill.style.width = Math.round(((i + 1) / (TOTAL_STEPS + 1)) * 100) + "%";
+  }
+
+  function counts(){
+    var total = 0, done = 0;
+    STEPS.forEach(function(step){
+      step.questions.forEach(function(q){
+        if (q.id === "note") return;
+        total++;
+        if (isAnswered(q)) done++;
+      });
+    });
+    return { total: total, done: done };
+  }
+
+  function answersPlainText(){
+    var lines = ["Opvane survey answers from Prayas", ""];
+    STEPS.forEach(function(step){
+      lines.push(step.title.toUpperCase());
+      step.questions.forEach(function(q){
+        var a = answerText(q);
+        lines.push("- " + q.label + " " + (a || "Skipped"));
+      });
+      lines.push("");
+    });
+    return lines.join("\n").trim();
+  }
+
+  function renderReview(){
+    var c = counts();
+    var html = '<p class="step-kicker">Review</p>';
+    html += "<h2>Check your answers</h2>";
+    html += '<p class="step-intro">You answered ' + c.done + " of " + c.total +
+      " questions. Tap Edit to change anything, then send your answers back with one of the buttons below.</p>";
+
+    STEPS.forEach(function(step, si){
+      html += '<div class="review-group"><h3>' + esc(step.title) + '</h3><div class="review-card">';
+      step.questions.forEach(function(q){
+        var a = answerText(q);
+        html += '<div class="review-row"><div class="review-q">' +
+          '<div class="rq">' + esc(q.label) + "</div>" +
+          '<div class="ra' + (a ? "" : " skipped") + '">' + esc(a || "Skipped") + "</div></div>" +
+          '<button type="button" class="edit-btn" data-step="' + si + '">Edit</button></div>';
+      });
+      html += "</div></div>";
+    });
+
+    html += '<div class="send-box"><h3>Send your answers back</h3>' +
+      "<p>Copy is the easiest way. Paste the answers into a reply, or use email or download.</p>" +
+      '<div class="send-actions">' +
+        '<button type="button" class="btn btn-white" id="copyBtn">Copy answers</button>' +
+        '<button type="button" class="btn btn-outline-white" id="emailBtn">Email answers</button>' +
+        '<button type="button" class="btn btn-outline-white" id="downloadBtn">Download answers</button>' +
+      "</div>" +
+      '<p class="copied-msg" id="copiedMsg" role="status">Copied. Now paste your answers into a reply and send them. Thank you, Prayas.</p>' +
+      "</div>";
+    html += '<button type="button" class="danger-link" id="clearBtn">Start over and clear all answers</button>';
+
+    screenEl.innerHTML = html;
+    bottomNav.style.display = "";
+    backBtn.hidden = false;
+    backBtn.textContent = "Back";
+    nextBtn.textContent = "Copy answers";
+    stepCount.textContent = "Review";
+    progressFill.style.width = "100%";
+
+    screenEl.querySelectorAll(".edit-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){ goTo(parseInt(btn.getAttribute("data-step"), 10)); });
+    });
+    document.getElementById("copyBtn").addEventListener("click", copyAnswers);
+    document.getElementById("emailBtn").addEventListener("click", emailAnswers);
+    document.getElementById("downloadBtn").addEventListener("click", downloadAnswers);
+
+    var clearBtn = document.getElementById("clearBtn");
+    clearBtn.addEventListener("click", function(){
+      if (!clearBtn.classList.contains("armed")){
+        clearBtn.classList.add("armed");
+        clearBtn.textContent = "Tap again to clear everything";
+        return;
+      }
+      answers = {};
+      goTo(-1);
+    });
+  }
+
+  function copyAnswers(){
+    var text = answersPlainText();
+    var msg = document.getElementById("copiedMsg");
+    function done(){
+      if (msg){
+        msg.textContent = "Copied. Now paste your answers into a reply and send them. Thank you, Prayas.";
+        msg.classList.add("show");
+      }
+      if (screenIndex >= TOTAL_STEPS){
+        nextBtn.textContent = "Copied, now paste and send";
+        setTimeout(function(){
+          if (screenIndex >= TOTAL_STEPS) nextBtn.textContent = "Copy answers";
+        }, 4000);
+      }
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) {
+        if (msg){
+          msg.textContent = "Copy did not work on this device. Please use Email answers or Download answers instead.";
+          msg.classList.add("show");
+        }
+      }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function emailAnswers(){
+    var subject = encodeURIComponent("Opvane survey answers from Prayas");
+    var body = encodeURIComponent(answersPlainText());
+    var a = document.createElement("a");
+    a.href = "mailto:hello@opvane.com?subject=" + subject + "&body=" + body;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function downloadAnswers(){
+    var blob = new Blob([answersPlainText()], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "opvane-survey-answers.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function goTo(i){
+    screenIndex = i;
+    if (i < 0) renderIntro();
+    else if (i >= TOTAL_STEPS) renderReview();
+    else renderStep(i);
+    window.scrollTo(0, 0);
+    var heading = screenEl.querySelector("h1, h2");
+    if (heading){
+      heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    }
+  }
+
+  /* Tap to choose: single, multi and ratings, updated in place so the page does not jump. */
+  screenEl.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-qid]") : null;
+    if (!btn || btn.tagName !== "BUTTON") return;
+    var qid = btn.getAttribute("data-qid");
+    var value = btn.getAttribute("data-value");
+    var q = null;
+    STEPS.forEach(function(step){
+      step.questions.forEach(function(item){ if (item.id === qid) q = item; });
+    });
+    if (!q) return;
+
+    if (q.type === "multi"){
+      var arr = Array.isArray(answers[qid]) ? answers[qid].slice() : [];
+      var at = arr.indexOf(value);
+      if (at === -1) arr.push(value); else arr.splice(at, 1);
+      answers[qid] = arr;
+    } else {
+      answers[qid] = answers[qid] === value ? undefined : value;
+    }
+
+    var card = btn.closest(".card");
+    if (!card) return;
+    card.querySelectorAll("[data-qid]").forEach(function(b){
+      var v = answers[qid];
+      var pressed = Array.isArray(v)
+        ? v.indexOf(b.getAttribute("data-value")) !== -1
+        : v === b.getAttribute("data-value");
+      b.setAttribute("aria-pressed", pressed ? "true" : "false");
+      var box = b.querySelector(".box");
+      if (box) box.innerHTML = pressed ? "&#10003;" : "";
+    });
+  });
+
+  backBtn.addEventListener("click", function(){ goTo(screenIndex - 1); });
+  nextBtn.addEventListener("click", function(){
+    if (screenIndex >= TOTAL_STEPS) copyAnswers();
+    else goTo(screenIndex + 1);
+  });
+
+  goTo(-1);
+})();
+</script>
+</body>
+</html>
