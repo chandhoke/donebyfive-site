@@ -422,10 +422,10 @@
       '<ul class="facts">' +
         '<li><span class="tick" aria-hidden="true">&#10003;</span><span>' + TOTAL_STEPS + ' short screens, one topic at a time</span></li>' +
         '<li><span class="tick" aria-hidden="true">&#10003;</span><span>Skip anything you have not used. Tap Not used on ratings.</span></li>' +
-        '<li><span class="tick" aria-hidden="true">&#10003;</span><span>At the end, copy your answers and send them back.</span></li>' +
+        '<li><span class="tick" aria-hidden="true">&#10003;</span><span>At the end, tap Submit and your answers are emailed to us.</span></li>' +
       "</ul>" +
       '<button type="button" class="btn btn-primary start-btn" id="startBtn">Start</button>' +
-      '<p class="note">Please finish in one sitting. Answers are not saved if you close this page.</p>';
+      '<p class="note">Please finish in one sitting. Tap Submit at the end and we receive your answers by email.</p>';
     document.getElementById("startBtn").addEventListener("click", function(){ goTo(0); });
     bottomNav.style.display = "none";
     progressFill.style.width = "0%";
@@ -482,7 +482,7 @@
     var html = '<p class="step-kicker">Review</p>';
     html += "<h2>Check your answers</h2>";
     html += '<p class="step-intro">You answered ' + c.done + " of " + c.total +
-      " questions. Tap Edit to change anything, then send your answers back with one of the buttons below.</p>";
+      " questions. Tap Edit to change anything, then tap Submit answers below and we will receive them by email.</p>";
 
     STEPS.forEach(function(step, si){
       html += '<div class="review-group"><h3>' + esc(step.title) + '</h3><div class="review-card">';
@@ -497,9 +497,10 @@
     });
 
     html += '<div class="send-box"><h3>Send your answers back</h3>' +
-      "<p>Copy is the easiest way. Paste the answers into a reply, or use email or download.</p>" +
+      "<p>One tap on Submit answers emails your answers to us. Copy and download stay as backup.</p>" +
       '<div class="send-actions">' +
-        '<button type="button" class="btn btn-white" id="copyBtn">Copy answers</button>' +
+        '<button type="button" class="btn btn-white" id="submitBtn">Submit answers</button>' +
+        '<button type="button" class="btn btn-outline-white" id="copyBtn">Copy answers</button>' +
         '<button type="button" class="btn btn-outline-white" id="emailBtn">Email answers</button>' +
         '<button type="button" class="btn btn-outline-white" id="downloadBtn">Download answers</button>' +
       "</div>" +
@@ -511,13 +512,14 @@
     bottomNav.style.display = "";
     backBtn.hidden = false;
     backBtn.textContent = "Back";
-    nextBtn.textContent = "Copy answers";
+    nextBtn.textContent = "Submit answers";
     stepCount.textContent = "Review";
     progressFill.style.width = "100%";
 
     screenEl.querySelectorAll(".edit-btn").forEach(function(btn){
       btn.addEventListener("click", function(){ goTo(parseInt(btn.getAttribute("data-step"), 10)); });
     });
+    document.getElementById("submitBtn").addEventListener("click", submitAnswers);
     document.getElementById("copyBtn").addEventListener("click", copyAnswers);
     document.getElementById("emailBtn").addEventListener("click", emailAnswers);
     document.getElementById("downloadBtn").addEventListener("click", downloadAnswers);
@@ -534,6 +536,23 @@
     });
   }
 
+  function submitAnswers(){
+    var btn=document.getElementById("submitBtn"); var msg=document.getElementById("copiedMsg");
+    if(btn){btn.disabled=true;btn.textContent="Sending...";}
+    nextBtn.disabled=true; nextBtn.textContent="Sending...";
+    fetch("/api/opvane-survey",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({answers:answersPlainText(),counts:counts()})})
+    .then(function(r){return r.json().then(function(d){if(!r.ok||!d.ok)throw new Error(d.error||"Send failed");return d;});})
+    .then(function(d){
+      if(msg){msg.textContent="Submitted. Thank you, Prayas. Your answers were emailed to us.";msg.classList.add("show");}
+      if(btn){btn.textContent="Submitted";}
+      nextBtn.textContent="Submitted"; nextBtn.disabled=true;
+    })
+    .catch(function(e){
+      if(msg){msg.textContent="Submit did not go through. Please use Copy answers and paste them into a reply.";msg.classList.add("show");}
+      if(btn){btn.disabled=false;btn.textContent="Submit answers";}
+      nextBtn.disabled=false; nextBtn.textContent="Submit answers";
+    });
+  }
   function copyAnswers(){
     var text = answersPlainText();
     var msg = document.getElementById("copiedMsg");
@@ -643,7 +662,7 @@
 
   backBtn.addEventListener("click", function(){ goTo(screenIndex - 1); });
   nextBtn.addEventListener("click", function(){
-    if (screenIndex >= TOTAL_STEPS) copyAnswers();
+    if (screenIndex >= TOTAL_STEPS) submitAnswers();
     else goTo(screenIndex + 1);
   });
 

@@ -52,6 +52,11 @@ export default {
       return handleDeliveryLookup(request, env);
     }
 
+    if (url.pathname === "/api/opvane-survey") {
+      if (request.method !== "POST") return json({ ok:false, error:"Method not allowed." },405);
+      return handleOpvaneSurvey(request, env);
+    }
+
     if (url.pathname === "/api/subscribe") {
       if (request.method !== "POST") {
         return json({ ok: false, error: "Method not allowed." }, 405);
@@ -178,6 +183,35 @@ async function handlePlanner(request, env, url) {
   } catch {
     return json({ ok: false, error: "Something went wrong saving the note." }, 500);
   }
+}
+
+async function handleOpvaneSurvey(request, env) {
+  let data;
+  try { data = await request.json(); } catch { return json({ok:false,error:"Could not read answers."},400); }
+  const answers = String(data.answers || "").trim();
+  if (!answers || answers.length > 20000) return json({ok:false,error:"Answers missing or too long."},400);
+  let id = null;
+  if (env.DB) {
+    try {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS opvane_survey_submissions (id INTEGER PRIMARY KEY AUTOINCREMENT, answers TEXT NOT NULL, created_at TEXT NOT NULL, email_sent INTEGER NOT NULL DEFAULT 0)").run();
+      const r = await env.DB.prepare("INSERT INTO opvane_survey_submissions (answers, created_at) VALUES (?,?)").bind(answers, new Date().toISOString()).run();
+      id = r.meta.last_row_id;
+    } catch {}
+  }
+  if (!env.EMAIL_API_KEY) return json({ok:false,error:"Email is not configured yet.",saved:!!id,id},503);
+  const res = await fetch("https://api.resend.com/emails", {
+    method:"POST",
+    headers:{Authorization:`Bearer ${env.EMAIL_API_KEY}`,"content-type":"application/json"},
+    body:JSON.stringify({
+      from:"DoneByFive <orders@donebyfive.com>",
+      to:["hello@opvane.com","its.emily.live@gmail.com"],
+      subject:"Opvane survey answers submitted",
+      text:answers + "\n\nSubmitted via https://donebyfive.com/opvane-survey/"
+    })
+  });
+  if (!res.ok) return json({ok:false,error:"Email send failed.",saved:!!id,id,status:res.status},502);
+  if (env.DB && id) { try{await env.DB.prepare("UPDATE opvane_survey_submissions SET email_sent=1 WHERE id=?").bind(id).run();}catch{} }
+  return json({ok:true,message:"Submitted. Thank you.",id,email_sent:true});
 }
 
 async function handleSubscribe(request, env) {
